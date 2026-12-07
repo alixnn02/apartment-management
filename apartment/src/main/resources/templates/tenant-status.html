@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Rent Balance — ApartEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-md p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div>
+                <span class="inline-block px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-xs font-bold"
+                      th:text="${doorNumber}">Door 1A</span>
+            <h1 class="text-lg font-bold text-slate-900 mt-1" th:text="${tenantName}">Tenant Name</h1>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit"
+                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+                Log Out
+            </button>
+        </form>
+    </div>
+
+    <!-- Current Rent Balance & Status -->
+    <div class="p-5 rounded-xl border space-y-3"
+         th:classappend="${hasUnpaidRent} ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'">
+        <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Current Rent Balance</p>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold"
+                  th:classappend="${hasUnpaidRent} ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'"
+                  th:text="${rentStatus}">UNPAID RENT</span>
+        </div>
+
+        <p class="text-3xl font-extrabold"
+           th:classappend="${hasUnpaidRent} ? 'text-rose-700' : 'text-emerald-700'"
+           th:text="'₱' + ${#numbers.formatDecimal(currentBalance, 1, 'COMMA', 2, 'POINT')}">
+            ₱0.00
+        </p>
+
+        <p class="text-xs text-slate-600">
+            Monthly Rent Rate:
+            <strong th:text="'₱' + ${#numbers.formatDecimal(monthlyRent, 1, 'COMMA', 2, 'POINT')}">₱8,500.00</strong>
+        </p>
+    </div>
+
+    <!-- Unpaid Rent Months (only shown if tenant has unpaid rent) -->
+    <div th:if="${hasUnpaidRent}" class="space-y-2">
+        <p class="text-xs font-semibold uppercase text-slate-500">Unpaid Rent Months</p>
+        <div class="flex flex-wrap gap-1.5">
+                <span th:each="um : ${unpaidMonths}"
+                      class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold"
+                      th:text="${um.billingMonth} + ' — ₱' + ${#numbers.formatDecimal(um.amount, 1, 'COMMA', 2, 'POINT')}">
+                </span>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
