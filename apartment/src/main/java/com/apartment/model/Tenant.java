@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class Tenant {
     private String fullName;
 
     @NotBlank(message = "Phone number is required")
-    @Column(nullable = false)
+    @Pattern(regexp = "^[0-9]{11}$", message = "Phone number must be exactly 11 digits (numbers only)")
     private String phone;
 
     @NotBlank(message = "Door number is required")
