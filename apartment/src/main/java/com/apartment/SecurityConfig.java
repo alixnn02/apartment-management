@@ -2,6 +2,7 @@ package com.apartment.config;
 
 import com.apartment.model.Tenant;
 import com.apartment.repository.TenantRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,17 +17,25 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 @Configuration
 public class SecurityConfig {
 
+    // Both values come from configuration (ADMIN_USERNAME / ADMIN_PASSWORD_HASH).
+    // There is intentionally no default password: the app fails to start without the hash.
+    @Value("${app.admin.username}")
+    private String adminUsername;
+
+    @Value("${app.admin.password-hash}")
+    private String adminPasswordHash;
+
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    UserDetailsService userDetailsService(TenantRepository tenantRepository, PasswordEncoder encoder) {
+    UserDetailsService userDetailsService(TenantRepository tenantRepository) {
         return username -> {
-            if ("owner".equalsIgnoreCase(username)) {
-                return User.withUsername("owner")
-                        .password(encoder.encode("admin123"))
+            if (adminUsername.equalsIgnoreCase(username)) {
+                return User.withUsername(adminUsername)
+                        .password(adminPasswordHash)
                         .roles("ADMIN")
                         .build();
             }
