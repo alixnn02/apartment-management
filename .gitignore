@@ -1,0 +1,19 @@
+# Build output
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Secrets and local overrides
+.env
+*.local.properties
+application-local.properties
+
+# OS files
+.DS_Store
+Thumbs.db

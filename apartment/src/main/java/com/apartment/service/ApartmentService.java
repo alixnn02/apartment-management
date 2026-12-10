@@ -5,6 +5,7 @@ import com.apartment.model.PaymentMode;
 import com.apartment.model.Tenant;
 import com.apartment.repository.MonthlyBillRepository;
 import com.apartment.repository.TenantRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,13 +22,16 @@ public class ApartmentService {
     private final TenantRepository tenantRepository;
     private final MonthlyBillRepository billRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String adminUsername;
 
     public ApartmentService(TenantRepository tenantRepository,
                             MonthlyBillRepository billRepository,
-                            PasswordEncoder passwordEncoder) {
+                            PasswordEncoder passwordEncoder,
+                            @Value("${app.admin.username}") String adminUsername) {
         this.tenantRepository = tenantRepository;
         this.billRepository = billRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminUsername = adminUsername;
     }
 
     public List<Tenant> getAllTenants() {
@@ -48,7 +52,7 @@ public class ApartmentService {
         if (tenantRepository.existsByDoorNumberIgnoreCase(tenant.getDoorNumber())) {
             throw new IllegalArgumentException("Door " + tenant.getDoorNumber() + " is already assigned.");
         }
-        if (tenantRepository.existsByUsernameIgnoreCase(tenant.getUsername()) || "owner".equalsIgnoreCase(tenant.getUsername())) {
+        if (tenantRepository.existsByUsernameIgnoreCase(tenant.getUsername()) || adminUsername.equalsIgnoreCase(tenant.getUsername())) {
             throw new IllegalArgumentException("Username '" + tenant.getUsername() + "' is already taken.");
         }
         if (tenant.getPassword() == null || tenant.getPassword().isBlank()) {
