@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Owner Dashboard — Geraldine's Apartment</title>
+    <title>Owner Dashboard — ApartEase</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
@@ -12,8 +12,12 @@
 <header class="bg-slate-900 text-white shadow">
     <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
         <div>
-            <h1 class="text-xl font-bold tracking-tight">Geraldine — Owner Dashboard</h1>
-            <p class="text-xs text-slate-400">• Admin Control & Tenant Remaining Balances</p>
+            <h1 class="text-xl font-bold tracking-tight">
+                <span th:text="${apartment.name}">Apartment</span> — Owner Dashboard
+            </h1>
+            <p class="text-xs text-slate-400">
+                Signed in as <span th:text="${ownerName}">owner</span> • Tenant Remaining Balances
+            </p>
         </div>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">
@@ -29,11 +33,40 @@
     <div th:if="${successMessage}" class="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg text-sm font-medium" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-lg text-sm font-medium" th:text="${errorMessage}"></div>
 
+    <!-- Apartment details (entered during setup) -->
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-6">
+            <div>
+                <p class="text-xs font-semibold uppercase text-slate-500">Your Apartment</p>
+                <h2 class="text-xl font-bold text-slate-900 mt-0.5" th:text="${apartment.name}">Apartment name</h2>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">Monthly Rent</p>
+                    <p class="text-lg font-bold text-slate-900"
+                       th:text="'₱' + ${#numbers.formatDecimal(apartment.monthlyRent, 1, 'COMMA', 2, 'POINT')}">₱0.00</p>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">Total Doors</p>
+                    <p class="text-lg font-bold text-slate-900" th:text="${apartment.totalDoors}">0</p>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">Occupied</p>
+                    <p class="text-lg font-bold text-indigo-700" th:text="${totalTenants}">0</p>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">Vacant</p>
+                    <p class="text-lg font-bold text-emerald-600" th:text="${vacantDoors}">0</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold uppercase text-slate-500">Active Doors / Tenants</p>
-            <p class="text-2xl font-bold text-slate-900 mt-1" th:text="${totalTenants}">0</p>
+            <p class="text-xs font-semibold uppercase text-slate-500">Occupied Doors</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1" th:text="${totalTenants} + ' / ' + ${apartment.totalDoors}">0</p>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
             <p class="text-xs font-semibold uppercase text-slate-500">Total Remaining Rent Balance</p>
@@ -55,6 +88,11 @@
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h2 class="text-lg font-bold text-slate-900 mb-4"
                 th:text="${isEditing} ? 'Edit Tenant Account' : 'Add Tenant & Create Login'">Add Tenant</h2>
+
+            <div th:if="${!isEditing and vacantDoors == 0}"
+                 class="mb-4 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-lg text-xs font-medium">
+                All doors are occupied. Delete a tenant to free up a door before adding another.
+            </div>
 
             <form th:action="${isEditing} ? @{/admin/tenants/{id}/update(id=${editingTenant.id})} : @{/admin/tenants}"
                   th:object="${editingTenant}" method="post" class="space-y-3.5">
@@ -108,7 +146,7 @@
 
                 <div th:if="${!isEditing}">
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Rent Billing Start Month</label>
-                    <input type="month" name="startingMonth" value="2026-11"
+                    <input type="month" name="startingMonth" th:value="${defaultStartMonth}"
                            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                 </div>
 

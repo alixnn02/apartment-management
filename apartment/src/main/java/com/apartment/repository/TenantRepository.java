@@ -7,8 +7,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TenantRepository extends JpaRepository<Tenant, Long> {
-    List<Tenant> findAllByOrderByDoorNumberAsc();
-    boolean existsByDoorNumberIgnoreCase(String doorNumber);
+    List<Tenant> findByApartmentIdOrderByDoorNumberAsc(Long apartmentId);
+    long countByApartmentId(Long apartmentId);
+    boolean existsByApartmentIdAndDoorNumberIgnoreCase(Long apartmentId, String doorNumber);
     boolean existsByUsernameIgnoreCase(String username);
     Optional<Tenant> findByUsername(String username);
 }

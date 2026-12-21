@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "tenants")
+@Table(name = "tenants", uniqueConstraints = @UniqueConstraint(columnNames = {"apartment_id", "door_number"}))
 public class Tenant {
 
     @Id
@@ -27,7 +27,7 @@ public class Tenant {
     private String phone;
 
     @NotBlank(message = "Door number is required")
-    @Column(nullable = false, unique = true)
+    @Column(name = "door_number", nullable = false)
     private String doorNumber;
 
     @NotNull(message = "Monthly rent is required")
@@ -52,6 +52,12 @@ public class Tenant {
     @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("billingMonth ASC")
     private List<MonthlyBill> bills = new ArrayList<>();
+
+    // The apartment this tenant lives in. Nullable only so databases created before
+    // multi-owner support can be upgraded in place.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "apartment_id")
+    private Apartment apartment;
 
     public Tenant() {}
 
@@ -110,4 +116,7 @@ public class Tenant {
 
     public List<MonthlyBill> getBills() { return bills; }
     public void setBills(List<MonthlyBill> bills) { this.bills = bills; }
+
+    public Apartment getApartment() { return apartment; }
+    public void setApartment(Apartment apartment) { this.apartment = apartment; }
 }
