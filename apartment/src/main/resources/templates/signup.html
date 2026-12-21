@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — ApartEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-sm p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+    <div>
+        <h1 class="text-xl font-bold text-slate-900">Create your owner account</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Step 1 of 2 — set up your ApartEase login</p>
+    </div>
+
+    <form th:action="@{/signup}" th:object="${signupForm}" method="post" class="space-y-4">
+        <div th:if="${#fields.hasGlobalErrors()}"
+             class="bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 rounded-lg text-xs font-medium">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+
+        <div>
+            <label for="username" class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+            <input id="username" type="text" th:field="*{username}" required autofocus
+                   minlength="3" maxlength="30" autocomplete="username"
+                   placeholder="e.g., aldwin.barba"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <p class="text-xs text-slate-400 mt-1">3–30 characters: letters, numbers, dots, dashes, underscores.</p>
+            <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="text-xs text-rose-600 mt-1"></p>
+        </div>
+
+        <div>
+            <label for="password" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+            <input id="password" type="password" th:field="*{password}" required
+                   minlength="8" maxlength="72" autocomplete="new-password"
+                   placeholder="••••••••"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <p class="text-xs text-slate-400 mt-1">At least 8 characters.</p>
+            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-xs text-rose-600 mt-1"></p>
+        </div>
+
+        <div>
+            <label for="confirmPassword" class="block text-xs font-semibold text-slate-600 mb-1">Confirm Password</label>
+            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" required
+                   minlength="8" maxlength="72" autocomplete="new-password"
+                   placeholder="••••••••"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="text-xs text-rose-600 mt-1"></p>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-sm transition">
+            Create Account &amp; Continue
+        </button>
+    </form>
+
+    <div class="border-t border-slate-100 pt-4 text-center">
+        <p class="text-xs text-slate-500">
+            Already have an account?
+            <a th:href="@{/login}" class="text-indigo-600 font-semibold hover:underline">Sign in</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

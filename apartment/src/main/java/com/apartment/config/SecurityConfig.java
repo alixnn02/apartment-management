@@ -1,8 +1,9 @@
 package com.apartment.config;
 
+import com.apartment.model.Owner;
 import com.apartment.model.Tenant;
+import com.apartment.repository.OwnerRepository;
 import com.apartment.repository.TenantRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,28 +15,25 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
+import java.util.Optional;
+
 @Configuration
 public class SecurityConfig {
-
-    // Both values come from configuration (ADMIN_USERNAME / ADMIN_PASSWORD_HASH).
-    // There is intentionally no default password: the app fails to start without the hash.
-    @Value("${app.admin.username}")
-    private String adminUsername;
-
-    @Value("${app.admin.password-hash}")
-    private String adminPasswordHash;
 
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Owners (created on the sign-up page) and tenants (created by their owner) both
+    // live in the database. Usernames are unique across both, so lookup order is safe.
     @Bean
-    UserDetailsService userDetailsService(TenantRepository tenantRepository) {
+    UserDetailsService userDetailsService(OwnerRepository ownerRepository, TenantRepository tenantRepository) {
         return username -> {
-            if (adminUsername.equalsIgnoreCase(username)) {
-                return User.withUsername(adminUsername)
-                        .password(adminPasswordHash)
+            Optional<Owner> owner = ownerRepository.findByUsernameIgnoreCase(username);
+            if (owner.isPresent()) {
+                return User.withUsername(owner.get().getUsername())
+                        .password(owner.get().getPassword())
                         .roles("ADMIN")
                         .build();
             }
@@ -55,6 +53,7 @@ public class SecurityConfig {
         return (request, response, authentication) -> {
             boolean isAdmin = authentication.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+            // Owners go to "/", which sends them to /setup if they have no apartment yet.
             response.sendRedirect(isAdmin ? "/" : "/tenant/status");
         };
     }
@@ -63,9 +62,9 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationSuccessHandler successHandler) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/login", "/signup", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/tenant/status").hasRole("TENANT")
-                        .requestMatchers("/", "/admin/**", "/bills/**").hasRole("ADMIN")
+                        .requestMatchers("/", "/setup", "/admin/**", "/bills/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
